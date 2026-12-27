@@ -1,0 +1,86 @@
+[
+  {
+    "kind": "flight",
+    "name": "上海浦东国际机场",
+    "address": "迎宾大道6000号",
+    "city": "上海",
+    "district": "浦东新区",
+    "poi_id": "B00151CD61",
+    "location": {
+      "longitude": 121.808682,
+      "latitude": 31.142267
+    }
+  },
+  {
+    "kind": "flight",
+    "name": "上海虹桥国际机场",
+    "address": "虹桥路2550号",
+    "city": "上海",
+    "district": "长宁区",
+    "poi_id": "B001559TVX",
+    "location": {
+      "longitude": 121.339775,
+      "latitude": 31.196029
+    }
+  },
+  {
+    "kind": "rail",
+    "name": "上海虹桥站",
+    "address": "新虹街道申贵路1500号",
+    "city": "上海",
+    "district": "闵行区",
+    "poi_id": "B00155MPRL",
+    "location": {
+      "longitude": 121.320081,
+      "latitude": 31.193964
+    }
+  },
+  {
+    "kind": "rail",
+    "name": "上海站",
+    "address": "秣陵路303号",
+    "city": "上海",
+    "district": "静安区",
+    "poi_id": "B00155KSDE",
+    "location": {
+      "longitude": 121.455768,
+      "latitude": 31.24965
+    }
+  },
+  {
+    "kind": "rail",
+    "name": "上海南站",
+    "address": "沪闵路9001号",
+    "city": "上海",
+    "district": "徐汇区",
+    "poi_id": "B00155DNI5",
+    "location": {
+      "longitude": 121.429462,
+      "latitude": 31.153127
+    }
+  },
+  {
+    "kind": "metro",
+    "name": "人民广场(地铁站)",
+    "address": "1号线;2号线;8号线",
+    "city": "上海",
+    "district": "黄浦区",
+    "poi_id": "BV10024678",
+    "location": {
+      "longitude": 121.475108,
+      "latitude": 31.232687
+    }
+  },
+  {
+    "kind": "hotel",
+    "name": "和平饭店",
+    "address": "南京东路20号",
+    "city": "上海",
+    "district": "黄浦区",
+    "poi_id": "B00154DRA8",
+    "location": {
+      "longitude": 121.489233,
+      "latitude": 31.239098
+    }
+  }
+]

@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><title>旅绘行程迁移</title>
+<style>body{font:18px/1.8 system-ui;max-width:640px;margin:8vh auto;color:#173f42}button,input{font:inherit;padding:8px}button{background:#17665a;color:white;border:none;border-radius:8px;cursor:pointer}</style>
+<h1>旅绘 · 行程迁移</h1><p id="statusText"></p>
+<button id="save">导出本机行程和偏好</button>
+<p>仅导出本项目的行程、清单、偏好和历史版本。请仅与可信队友分享。</p>
+<h2>恢复行程</h2><p>请选择行程 JSON 文件。为保留已有记录，请在空白浏览器配置或新的隐私窗口中恢复。</p>
+<input type="file" id="file" accept=".json"><p id="msg"></p>
+<script type="module">
+import {tripStorage as db} from '/src/services/tripStorage.ts'
+const keys=['tripPreferences','tripSelection','tripPlan','tripPlanVersions','tripHotelDraft','tripDateOptions','tripReplanContext','tripReplanNewPlaces']
+const records=()=>Object.fromEntries(keys.map(k=>[k,db.getItem(k)]).filter(x=>x[1]))
+const data=records(), plan=JSON.parse(data.tripPlan||'null')
+document.querySelector('#statusText').textContent=Object.keys(data).length+' 项记录 · '+(plan?plan.city+' '+plan.days.length+' 天':'没有已保存行程')
+document.querySelector('#save').onclick=()=>{
+ const a=document.createElement('a');a.download='TripSketch-20261219-handoff.json'
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.click()
+}
+async function restore(file){
+ const msg=document.querySelector('#msg'), added=[]
+ try{
+ const d=JSON.parse(await file.text())
+ if(Object.keys(records()).length)throw Error('已有记录，请使用新的隐私窗口。')
+ if(!d.tripPlan||Object.keys(d).some(k=>!keys.includes(k)))throw Error('请选择含行程的旅绘文件。')
+ for(const k of Object.keys(d)){
+ if(typeof d[k]!=='string'||!db.setItem(k,d[k]))throw Error('记录无效或空间不足。')
+ added.push(k)
+ }
+ localStorage.setItem('TripSketch-import-1219','1');location.replace('/result')
+ }catch(err){added.forEach(k=>db.removeItem(k));msg.textContent=err.message}
+}
+document.querySelector('#file').onchange=e=>restore(e.target.files[0])
+if(location.search==='?start'){
+ if(!Object.keys(data).length){
+   fetch('/trip-snapshot.json',{cache:'no-store'}).then(restore).catch(()=>document.querySelector('#msg').textContent='请手动选择 frontend/trip-snapshot.json')
+ }else if(localStorage.getItem('TripSketch-import-1219') && plan)location.replace('/result')
+ else document.querySelector('#msg').textContent='已保留原记录。请复制当前网址到新的隐私窗口查看上海六天行程。'
+}
+</script>

@@ -1,0 +1,72 @@
+.DS_Store
+
+# Local environment files
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Node / frontend
+node_modules/
+dist/
+.vite/
+
+# Local tooling and caches
+.understand-anything/
+.idea/
+.vscode/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local databases and secrets
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+*.p12
+*.crt
+
+# 本机小红书程序、登录会话与日志
+.local/
+
+frontend/trip-snapshot.json
+*.zip
+
+# Private configuration, personal sessions and exports
+.team-private/
+*.env
+*cookies*.json
+web-profile/
+*storage-state*.json
+TripSketch-*-handoff.json
+*.sqlite3-*
+*.sqlite-*
+*.db-*
+*.bak
+*.exe
+
+# Local installers, evaluation evidence and handover documents
+/installers/
+/测评/
+/docs/requirements/
+/docs/本机MCP直接启动版.md
+/docs/功能改进进度.md
+/docs/审核意见8.0实施与验证.md
+/大模型课程智能体*
+/先读我-Windows.txt
+/交接说明.md
+/修改说明.md
+/项目现有功能评估与改进建议（新版）.md

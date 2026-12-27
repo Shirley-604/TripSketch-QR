@@ -1,0 +1,77 @@
+{
+  "dayStart": 540,
+  "dayEnd": 1260,
+  "paceHours": {
+    "轻松一些": [570, 1200],
+    "适中": [540, 1260],
+    "紧凑一些": [480, 1320]
+  },
+  "arrivalDepartureBuffer": 30,
+  "transfer": 30,
+  "mealDuration": 60,
+  "mealWindows": {
+    "lunch": [690, 810],
+    "dinner": [1050, 1170]
+  },
+  "visitDurationByPlace": {
+    "武康大楼": 30,
+    "北外滩": 60,
+    "愚园路": 60,
+    "人民广场": 45,
+    "陆家嘴": 60,
+    "豫园": 90,
+    "静安寺": 60,
+    "徐家汇书院": 45
+  },
+  "duration": {
+    "景点": 120,
+    "美食": 60,
+    "探索": 60,
+    "地标": 60,
+    "活动": 90
+  },
+  "departure": {
+    "automatic": {
+      "buffer": 30,
+      "total": 30
+    },
+    "flight": {
+      "buffer": 120,
+      "total": 180
+    },
+    "rail": {
+      "buffer": 45,
+      "total": 105
+    },
+    "metro": {
+      "buffer": 15,
+      "total": 45
+    },
+    "coach": {
+      "buffer": 35,
+      "total": 80
+    },
+    "car": {
+      "buffer": 15,
+      "total": 30
+    }
+  },
+  "hubWalkingBuffer": 12,
+  "routeEstimate": {
+    "transit": {
+      "speed": 27,
+      "overhead": 12,
+      "stretch": 1.4
+    },
+    "driving": {
+      "speed": 30,
+      "overhead": 8,
+      "stretch": 1.4
+    },
+    "walking": {
+      "speed": 4,
+      "overhead": 0,
+      "stretch": 1.25
+    }
+  }
+}

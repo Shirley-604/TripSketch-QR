@@ -1,0 +1,140 @@
+:root {
+  --bg-canvas: #F7F8FA;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F3F4F6;
+  --color-primary: #2563EB;
+  --color-primary-hover: #1D4ED8;
+  --color-primary-soft: #EFF6FF;
+  --color-teal: #0D9488;
+  --color-teal-soft: #E6F7F5;
+  --text-primary: #111827;
+  --text-secondary: #4B5563;
+  --text-muted: #6B7280;
+  --border-subtle: #E5E7EB;
+  --border-strong: #D1D5DB;
+  --status-success: #0F766E;
+  --status-success-bg: #ECFDF5;
+  --status-warning: #B45309;
+  --status-warning-bg: #FEF7E6;
+  --status-warning-border: #F3D8A8;
+  --status-danger: #DC2626;
+  --status-danger-bg: #FEF2F2;
+  --radius-panel: 16px;
+  --radius-card: 12px;
+  --radius-thumbnail: 10px;
+  --radius-control: 8px;
+  --radius-pill: 9999px;
+  --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
+  --shadow-card: 0 4px 16px rgba(17, 24, 39, 0.04);
+  --shadow-float: 0 10px 28px rgba(17, 24, 39, 0.08);
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "HarmonyOS Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-num: "Inter", "SF Pro Display", "DIN Alternate", var(--font-sans);
+}
+
+body {
+  margin: 0;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font: 400 14px/1.6 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  font-variant-numeric: inherit;
+}
+
+h1, h2, h3 { color: var(--text-primary); }
+h1 { font-size: 28px; font-weight: 700; line-height: 1.3; }
+h2 { font-size: 18px; font-weight: 600; line-height: 1.35; }
+h3 { font-size: 16px; font-weight: 600; line-height: 1.4; }
+a { color: var(--color-primary); }
+a:hover { color: var(--color-primary-hover); }
+
+.surface-panel {
+  min-width: 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-card);
+}
+
+.btn-primary, .btn-secondary, .btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.btn-primary { background: var(--color-primary); color: var(--bg-surface); }
+.btn-primary:hover:not(:disabled) { background: var(--color-primary-hover); }
+.btn-secondary { background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-strong); }
+.btn-secondary:hover:not(:disabled) { background: #F9FAFB; border-color: var(--color-primary); }
+.btn-ghost { background: transparent; color: var(--color-primary-hover); }
+.btn-ghost:hover:not(:disabled) { background: var(--color-primary-soft); }
+.btn-primary:disabled, .btn-secondary:disabled, .btn-ghost:disabled { opacity: .55; cursor: not-allowed; }
+
+:where(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.field-control {
+  min-height: 36px;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.pill {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.pill-blue { background: var(--color-primary-soft); color: var(--color-primary-hover); }
+.pill-teal { background: var(--color-teal-soft); color: var(--status-success); }
+.pill-success { background: var(--status-success-bg); color: var(--status-success); }
+.pill-warning { background: var(--status-warning-bg); color: var(--status-warning); }
+.pill-danger { background: var(--status-danger-bg); color: #B91C1C; }
+
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+}
+
+.segmented > button {
+  flex: 1 1 0;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segmented > button[aria-pressed="true"] {
+  background: var(--bg-surface);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}

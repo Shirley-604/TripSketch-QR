@@ -1,0 +1,40 @@
+# LangGraph工作流与模型/MCP适配
+langgraph>=1.2.0,<2.0.0
+langchain-openai>=1.4.0,<2.0.0
+langchain-mcp-adapters>=0.3.0,<1.0.0
+# langchain-mcp-adapters 0.3.x 尚未兼容 MCP SDK 2.x
+mcp>=1.24.0,<2.0.0
+
+# FastAPI和相关依赖
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+
+# HTTP客户端
+httpx>=0.27.0
+aiohttp>=3.10.0
+
+# 环境变量管理
+python-dotenv>=1.0.0
+
+# CORS支持
+python-multipart>=0.0.9
+
+# 日志
+loguru>=0.7.0
+
+# uv 负责以隔离工具环境启动 amap-mcp-server
+uv>=0.8.0
+
+# 其他工具
+python-dateutil>=2.8.2
+huggingface_hub>=0.25.0
+
+# 测试
+pytest>=8.0.0,<10.0.0
+pytest-asyncio>=0.24.0,<2.0.0
+
+# Unsplash 同步图片适配器
+requests>=2.32.0,<3.0.0
+Pillow>=10.4,<14

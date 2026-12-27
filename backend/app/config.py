@@ -1,0 +1,155 @@
+"""配置管理模块"""
+
+from typing import List
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+BACKEND_ROOT = PROJECT_ROOT / "backend"
+from pydantic import field_validator
+from pydantic_settings import BaseSettings
+from dotenv import load_dotenv
+
+# 加载环境变量
+# 首先尝试加载当前目录的.env
+load_dotenv(BACKEND_ROOT / ".env")
+
+class Settings(BaseSettings):
+    """应用配置"""
+
+    # 应用基本配置
+    app_name: str = "LangGraph智能旅行助手"
+    app_version: str = "2.0.0"
+    debug: bool = False
+
+    # 服务器配置
+    host: str = "0.0.0.0"
+    port: int = 8000
+
+    # CORS配置 - 使用字符串,在代码中分割
+    cors_origins: str = "http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,http://127.0.0.1:3000,http://127.0.0.1:5174,http://localhost:5174"
+
+    # 高德地图API配置
+    amap_api_key: str = ""
+    amap_transport: str = "rest"
+
+    # Unsplash API配置
+    unsplash_access_key: str = ""
+    unsplash_secret_key: str = ""
+
+    # LLM配置（兼容 OpenAI 协议的服务）
+    llm_api_key: str = ""
+    llm_base_url: str = "https://api.openai.com/v1"
+    llm_model_id: str = "gpt-4o-mini"
+    llm_timeout: float = 120.0
+
+    # 兼容旧版 OPENAI_* 环境变量
+    openai_api_key: str = ""
+    openai_base_url: str = "https://api.openai.com/v1"
+    openai_model: str = "gpt-4o-mini"
+
+    # 日志配置
+    log_level: str = "INFO"
+
+    # SQLite推荐库配置
+    sqlite_db_path: str = "data/trip_planner.sqlite3"
+
+    # 小红书搜索配置
+    xiaohongshu_provider: str = "xiaohongshu-cli"
+    xiaohongshu_mcp_url: str = "http://127.0.0.1:18060"
+    xiaohongshu_mcp_token: str = ""
+    xiaohongshu_managed_cookies: str = ""
+    xiaohongshu_search_command: str = ""
+    xiaohongshu_result_limit: int = 6
+    xiaohongshu_timeout_seconds: int = 25
+    # 单篇笔记正文读取的独立超时；一篇慢笔记不再拖垮整个查询预算。
+    xiaohongshu_detail_timeout_seconds: int = 25
+
+    class Config:
+        env_file = str(BACKEND_ROOT / ".env")
+        case_sensitive = False
+        extra = "ignore"  # 忽略额外的环境变量
+
+    @field_validator("llm_api_key", "openai_api_key", mode="before")
+    @classmethod
+    def ignore_example_key(cls, value):
+        return "" if str(value).startswith("your_") else value
+
+    @field_validator("debug", mode="before")
+    @classmethod
+    def parse_debug_value(cls, value):
+        """兼容 release/dev 等字符串环境值"""
+        if isinstance(value, str):
+            normalized = value.strip().lower()
+            if normalized in {"release", "production", "prod"}:
+                return False
+            if normalized in {"debug", "development", "dev"}:
+                return True
+        return value
+
+    @field_validator("xiaohongshu_managed_cookies", "sqlite_db_path", mode="after")
+    @classmethod
+    def resolve_local_path(cls, value, info):
+        if not value:
+            return value
+        path = Path(value)
+        base = PROJECT_ROOT if info.field_name == "xiaohongshu_managed_cookies" else BACKEND_ROOT
+        return str(path if path.is_absolute() else base / path)
+
+    def get_cors_origins_list(self) -> List[str]:
+        """获取CORS origins列表"""
+        return [origin.strip() for origin in self.cors_origins.split(',')]
+
+
+# 创建全局配置实例
+settings = Settings()
+
+
+def get_settings() -> Settings:
+    """获取配置实例"""
+    return settings
+
+
+# 验证必要的配置
+def validate_config():
+    """验证配置是否完整"""
+    errors = []
+    warnings = []
+
+    if not settings.amap_api_key:
+        errors.append("AMAP_API_KEY未配置")
+
+    llm_api_key = settings.llm_api_key or settings.openai_api_key
+    if not llm_api_key:
+        warnings.append("LLM_API_KEY或OPENAI_API_KEY未配置,LLM功能可能无法使用")
+
+    if errors:
+        error_msg = "配置错误:\n" + "\n".join(f"  - {e}" for e in errors)
+        raise ValueError(error_msg)
+
+    if warnings:
+        print("\n⚠️  配置警告:")
+        for w in warnings:
+            print(f"  - {w}")
+
+    return True
+
+
+# 打印配置信息(用于调试)
+def print_config():
+    """打印当前配置(隐藏敏感信息)"""
+    print(f"应用名称: {settings.app_name}")
+    print(f"版本: {settings.app_version}")
+    print(f"服务器: {settings.host}:{settings.port}")
+    print(f"高德地图API Key: {'已配置' if settings.amap_api_key else '未配置'}")
+
+    # 检查LLM配置
+    llm_api_key = settings.llm_api_key or settings.openai_api_key
+    llm_base_url = settings.llm_base_url or settings.openai_base_url
+    llm_model = settings.llm_model_id or settings.openai_model
+
+    print(f"LLM API Key: {'已配置' if llm_api_key else '未配置'}")
+    print(f"LLM Base URL: {llm_base_url}")
+    print(f"LLM Model: {llm_model}")
+    print(f"日志级别: {settings.log_level}")
+    print(f"SQLite 数据库: {settings.sqlite_db_path}")
+    print(f"小红书搜索: {settings.xiaohongshu_provider}")
