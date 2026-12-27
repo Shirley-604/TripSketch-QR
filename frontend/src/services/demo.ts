@@ -84,6 +84,8 @@ const REAL_PLACES: RecommendationPlace[] = (rawPlaces as unknown as RawPlace[]).
   avoidance_summary: nullIfEmpty(row.avoidance_summary),
 }));
 
+export const demoCities = [...new Set(['上海', ...REAL_PLACES.map(row => row.city.replace(/市$/, ''))])];
+
 export function localRecommendationCards(city: string, start?: string, end?: string): RecommendationPlace[] {
   const key = city.replace(/市$/, '');
   if (key === '上海') return shanghaiCards.flatMap((row, index) => {

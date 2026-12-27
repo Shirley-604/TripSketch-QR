@@ -9,6 +9,17 @@ function moduleAt(name,extras={}){
 }
 const memory=()=>{const values=new Map();return {getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)}};
 (async()=>{
+ const {tripSummary}=moduleAt('src/services/tripSummary.ts');
+ const summary=tripSummary('上海',2,[
+   {date:'2027-03-01',stops:[
+     {name:'外滩',time:'09:00',overflow:false,source_url:'private-link',address:'private-address'},
+     {name:'博物馆',time:'15:00',overflow:true},
+     {name:'晚餐',overflow:false},
+   ]},
+   {date:'2027-03-02',stops:[]},
+ ],true);
+ assert.equal(summary,'上海 2 日行程 · 2 人同行（演示）\n\n第 1 天 · 2027-03-01\n09:00  外滩\n时间冲突  博物馆\n时间待定  晚餐\n\n第 2 天 · 2027-03-02\n自由安排');
+ assert.ok(!tripSummary('北京',1,[],false).includes('演示'));
  const {companionProfile}=moduleAt('src/services/companions.ts')
  const child=companionProfile('亲子旅行',['4~6岁'])
  assert.ok(child.score({name:'上海动物园'})>child.score({name:'上海科技馆'}))

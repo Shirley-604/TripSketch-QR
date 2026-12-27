@@ -19,6 +19,7 @@
             <NewTripButton :disabled="replanLoading || weatherSaving || settingsSaving" />
             <a-button
               type="primary"
+              v-if="!LOCAL_DEMO"
               :loading="replanLoading"
               :aria-expanded="replanMode"
               aria-controls="replan-settings"
@@ -31,7 +32,7 @@
               <a-button @click="exitReplanMode">退出调整</a-button>
             </template>
 
-            <!-- 导出按钮 -->
+            <a-button v-if="!replanMode" @click="copySummary">复制行程</a-button>
             <a-dropdown v-if="!replanMode" :trigger="['click']">
               <template #overlay>
                 <a-menu>
@@ -184,7 +185,8 @@
                     <div class="timeline-card" :class="{ 'with-photo': !('type' in row.stop && row.stop.placeholder) }">
                       <div>
                         <div class="stop-heading">
-                          <button v-if="!day.schedule_locked && row.stop.status!=='visited'"
+                          <button v-if="!day.schedule_locked && row.stop.status !== 'visited'
+                            && (!LOCAL_DEMO || ('type' in row.stop && row.stop.placeholder))"
                             data-export-hide class="btn-secondary" style="order:3;margin-left:auto" :disabled="replanMode" @click="editing={day,stop:row.stop}">
                             {{ row.stop.pinned_start != null ? '已锁定 · ' : '' }}调整时间
                           </button>
@@ -306,6 +308,11 @@
       <a-button type="primary" @click="goBack">返回首页创建行程</a-button>
     </a-empty>
 
+    <a-modal :open="Boolean(manualCopy)" title="手动复制行程" :footer="null" @cancel="manualCopy = ''">
+      <p>浏览器无法自动复制，请选中下方文字并复制。</p>
+      <textarea aria-label="行程摘要" class="field-control" style="width:100%" rows="10" readonly
+        :value="manualCopy" @focus="selectSummary" />
+    </a-modal>
     <VisitTimeDialog v-if="editing && tripPlan" :plan="tripPlan" :source="editing.day" :stop="editing.stop"
       @close="editing=undefined" @save="saveVisit" />
     <a-modal :open="Boolean(settingsKind)" :title="settingsKind === 'hotel' ? '已订酒店' : settingsKind === 'hours' ? `${settingsDate} 出发与返程时间` : '返程安排'"
@@ -356,9 +363,11 @@
 
 <script setup lang="ts">
 import NewTripButton from '@/components/NewTripButton.vue';
+import { tripSummary } from "@/services/tripSummary";
+import { DEMO_MODE } from "@/services/demo";
 import { describeChanges } from "@/services/planChanges";
 import { tripStorage } from "@/services/tripStorage";
-import { placePhotoUrl, confirmWeatherPlaces, getShanghaiSnapshot, replanTripStream, updateTravelSettings } from "@/services/api";
+import { LOCAL_DEMO, placePhotoUrl, confirmWeatherPlaces, getShanghaiSnapshot, replanTripStream, updateTravelSettings } from "@/services/api";
 import PlaceThumbnail from "@/components/PlaceThumbnail.vue";
 import shanghaiCardPhotos from "@/data/shanghaiCardPhotos.json";
 import VisitTimeDialog from "@/components/VisitTimeDialog.vue";
@@ -665,6 +674,27 @@ function resolvedTimeline(day: DayPlan) {
     }
     return { stop, time, overflow, previous: origin, number };
   });
+}
+
+const manualCopy = ref('');
+function selectSummary(event: FocusEvent) {
+  (event.target as HTMLTextAreaElement).select();
+}
+
+async function copySummary() {
+  const plan = tripPlan.value;
+  if (!plan) return;
+  const days = plan.days.map(day => ({
+    date: day.date,
+    stops: resolvedTimeline(day).map(({ stop, time, overflow }) => ({ name: stop.name, time, overflow })),
+  }));
+  const text = tripSummary(plan.city, people.value, days, DEMO_MODE);
+  try {
+    await navigator.clipboard.writeText(text);
+    message.success('已复制每天的时间和地点');
+  } catch {
+    manualCopy.value = text;
+  }
 }
 
 function timelineItems(day: DayPlan) {
@@ -1065,7 +1095,7 @@ onMounted(() => {
       const saved: { anchor_date?: string; anchor_time?: string; actions?: PlaceActionPayload[] } | null =
         JSON.parse(tripStorage.getItem("tripReplanContext") || "null");
       const added = JSON.parse(tripStorage.getItem("tripReplanNewPlaces") || "[]");
-      if (saved || added.length) {
+      if (!LOCAL_DEMO && (saved || added.length)) {
         replanMode.value = true;
         if (saved?.anchor_date && planDates.value.includes(saved.anchor_date)) anchorDate.value = saved.anchor_date;
         if (saved?.anchor_time) anchorTime.value = saved.anchor_time;

@@ -21,6 +21,8 @@ import type {
 } from "@/types";
 
 export const XHS_ENABLED = import.meta.env.VITE_XIAOHONGSHU_ENABLED === "true";
+export const AMAP_REST_ENABLED = import.meta.env.VITE_AMAP_REST_ENABLED === 'true';
+export const LOCAL_DEMO = DEMO_MODE && !AMAP_REST_ENABLED && !XHS_ENABLED;
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
@@ -89,7 +91,8 @@ export async function getRecommendedPlaces(payload: {
   limit?: number;
   page?: number;
 }, refresh = false): Promise<RecommendationResponse> {
-  if (DEMO_MODE && !XHS_ENABLED) return demoRecommendationPage(payload);
+  const useNotes = XHS_ENABLED && (payload.source === 'xiaohongshu' || payload.source === 'hybrid');
+  if (DEMO_MODE && !AMAP_REST_ENABLED && !useNotes) return demoRecommendationPage(payload);
   try {
     const response = await apiClient.post<RecommendationResponse>(
       "/api/poi/recommendations",
@@ -230,7 +233,8 @@ export interface PlaceInsights {
 }
 
 export async function getPlaceInsights(city: string, name: string, category?: string): Promise<PlaceInsights | null> {
-  if (DEMO_MODE && !XHS_ENABLED) return {
+  if (!XHS_ENABLED && !DEMO_MODE) return null;
+  if (!XHS_ENABLED) return {
     recommendation_summary: "适合慢逛拍照，可与周边地点组合安排。",
     avoidance_summary: "热门时段可能拥挤，出发前确认预约与开放时间。",
     source_url: "", source_name: "示例摘要，尚未接入小红书用户帖",
@@ -241,7 +245,6 @@ export async function getPlaceInsights(city: string, name: string, category?: st
 }
 
 
-export const AMAP_REST_ENABLED = import.meta.env.VITE_AMAP_REST_ENABLED === 'true';
 export async function searchPlaceCards(city: string, keywords: string, dates: SnapshotDates, signal?: AbortSignal) {
   const response = await apiClient.get<RecommendationPlace[]>('/api/poi/search-cards', {
     params: { city, keywords, ...dates }, signal, timeout: 8000,

@@ -15,7 +15,7 @@
         </div>
       </header>
       <a-layout-content>
-        <div v-if="DEMO_MODE" class="demo-banner">前端演示模式 · 可体验完整流程，各服务独立连接；演示行程不代表模型生成结果。</div>
+        <div v-if="DEMO_MODE" class="demo-banner">{{ LOCAL_DEMO ? '离线演示 · 可体验上海和北京，路线与费用为估算值。' : '演示模式 · 行程由本地规则生成，已启用的在线服务会联网。' }}</div>
         <router-view />
       </a-layout-content>
     </a-layout>
@@ -26,6 +26,7 @@
 import { ConfigProvider as AConfigProvider } from "ant-design-vue";
 import type { ThemeConfig } from "ant-design-vue/es/config-provider/context";
 import { DEMO_MODE } from "@/services/demo";
+import { LOCAL_DEMO } from "@/services/api";
 
 const theme: ThemeConfig = {
   token: {

@@ -119,17 +119,17 @@
               <p v-if="current.category === '活动'" class="event-dates">举办日期：{{ current.event_start }} — {{ current.event_end }}</p>
               <p>{{ current.description }}</p>
               <details v-if="current.opening_hours"><summary>查看开放时间</summary>{{ current.opening_hours }}<br>高德地点信息，出行前请复核。</details>
-              <section class="reason">
+              <section v-if="XHS_ENABLED || DEMO_MODE || insight" class="reason">
                 <div class="insight-heading">
                   <div>
                     <strong>{{ current.source_name }}</strong>
-                    <small class="insight-label">{{ DEMO_MODE && !XHS_ENABLED ? '推荐与避雷 · 示例摘要' : '小红书用户帖 · 推荐与避雷' }}</small>
+                    <small class="insight-label">{{ XHS_ENABLED ? '小红书用户帖 · 推荐与避雷' : DEMO_MODE ? '推荐与避雷 · 示例摘要' : '地点摘要' }}</small>
                   </div>
-                  <button v-if="insight && !insightLoading" class="btn-secondary" type="button" @click="loadInsights(current,true)">
+                  <button v-if="XHS_ENABLED && insight && !insightLoading" class="btn-secondary" type="button" @click="loadInsights(current,true)">
                     ↻ 重新提取笔记
                   </button>
                 </div>
-                <button v-if="!insight && !insightLoading" style="display:block;margin:16px auto" type="button" class="btn-primary" @click="loadInsights(current,true)">点击读取小红书推荐与避雷</button>
+                <button v-if="!insight && !insightLoading" style="display:block;margin:16px auto" type="button" class="btn-primary" @click="loadInsights(current,true)">{{ XHS_ENABLED ? '点击读取小红书推荐与避雷' : '查看示例摘要' }}</button>
                 <p v-if="insightLoading">正在综合读取最多 5 篇小红书笔记，可能需要几十秒，可继续挑选地点……</p>
                 <ul v-if="insight" class="insight-points">
                   <li class="insight-positive"><strong class="pill pill-success">推荐亮点</strong><span>{{ summaryPoints.recommendation }}</span></li>
@@ -220,13 +220,13 @@
 </template>
 <script setup lang="ts">
 import { tripStorage } from "@/services/tripStorage";
-import { DEMO_MODE, localRecommendationCards } from '@/services/demo';
+import { DEMO_MODE, demoCities, localRecommendationCards } from '@/services/demo';
 import type { PlaceInsights, PlaceSource, ShanghaiSnapshot } from '@/services/api';
 import { nextTick, onBeforeUnmount, computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { message } from 'ant-design-vue';
 import shanghaiCardPhotos from '@/data/shanghaiCardPhotos.json';
-import { AMAP_REST_ENABLED, locateMapPlace, resolveDistrict, searchPlaceCards, XHS_ENABLED, getPlaceInsights, getRecommendedPlaces, getPlacePhoto, generateTripPlanStream, getShanghaiSnapshot, refreshShanghaiSnapshot, shanghaiCardPhotoUrl } from '@/services/api';
+import { AMAP_REST_ENABLED, LOCAL_DEMO, locateMapPlace, resolveDistrict, searchPlaceCards, XHS_ENABLED, getPlaceInsights, getRecommendedPlaces, getPlacePhoto, generateTripPlanStream, getShanghaiSnapshot, refreshShanghaiSnapshot, shanghaiCardPhotoUrl } from '@/services/api';
 import type { DailyHours, HotelPlanConfig, Location, RecommendationPlace, ReplanPayload, TripFormData, TripPlan } from '@/types';
 import PlaceArt from '@/components/PlaceArt.vue'
 import TripWeather from '@/components/TripWeather.vue';
@@ -563,7 +563,7 @@ function readNotes(place:RecommendationPlace) {
 }
 const attempted = new Set<number>()
 watch([current,index], ([place,i],_,cleanup)=>{
-  if (!place || focusedCard.value || (DEMO_MODE && !XHS_ENABLED)) return
+  if (!place || focusedCard.value || !XHS_ENABLED) return
   const timer=setTimeout(async ()=>{
     const next=filtered.value[i+1]
     if (!next || pendingNotes.size || usableSummary(next.recommendation_summary) || insightCache.value[next.id] || attempted.has(next.id)) return
@@ -917,7 +917,7 @@ async function load(refresh=false, append=false){
   };
   const tasks:Promise<void>[]=[];
   tasks.push((async()=>{try{const res=await getRecommendedPlaces({...payload,source:'amap'},refresh);if(request!==recommendationRequest)return;base=res.data;baseMessage=res.message;baseHasMore=!!res.has_more;show();}catch(e:any){if(request===recommendationRequest){baseMessage=e.message;show();}}finally{if(request===recommendationRequest){loading.value=false;loadingMore.value=false;}}})());
-  {
+  if (XHS_ENABLED) {
     if(!append)xhsPending.value=true;
     tasks.push((async()=>{try{const res=await getRecommendedPlaces({...payload,source:'xiaohongshu'},refresh);if(request!==recommendationRequest)return;xhsData=res.data;xhsMessage=res.message;xhsHasMore=!!res.has_more;prefetchPending=!!res.prefetch_pending;}catch(e:any){if(request===recommendationRequest)xhsMessage=e.message;}finally{if(request===recommendationRequest){xhsPending.value=false;loading.value=false;loadingMore.value=false;show();}}})());
   }
@@ -1034,6 +1034,11 @@ async function generate() {
   }
 }
 onMounted(() => {
+  if (initial && LOCAL_DEMO && !demoCities.includes(String(config.city).replace(/市$/, ''))) {
+    message.info('当前为离线演示，请选择上海或北京。');
+    void router.replace('/');
+    return;
+  }
   if (!initial) {
     void router.replace('/');
     return;

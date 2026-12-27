@@ -17,10 +17,10 @@
               id="destination-city"
               v-model:value="form.city"
               class="destination-select"
-              :options="cityOptions"
+              :options="availableCities"
               show-search
               option-filter-prop="searchText"
-              placeholder="选择或搜索中国城市"
+              :placeholder="LOCAL_DEMO ? '请选择上海或北京' : '选择或搜索中国城市'"
               not-found-content="未找到匹配的城市"
               aria-required="true"
             />
@@ -109,6 +109,13 @@ import { message } from 'ant-design-vue';
 import DailyHoursFields from '@/components/DailyHoursFields.vue';
 import { defaultDeparture, smartHours, validDailyHours } from '@/services/schedule';
 import { cityOptions, resolveCity } from '@/data/chinaCities';
+import { demoCities } from '@/services/demo';
+import { LOCAL_DEMO } from '@/services/api';
+
+const availableCities = LOCAL_DEMO
+  ? cityOptions.map(group => ({ ...group, options: group.options.filter(city => demoCities.includes(city.value)) }))
+      .filter(group => group.options.length)
+  : cityOptions;
 const router = useRouter();
 const route = useRoute();
 const localDate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
@@ -119,6 +126,7 @@ const paceOptions = ['轻松一些', '适中', '紧凑一些'];
 const hasSavedPlan=Boolean(tripStorage.getItem("tripPlan"));
 let saved:any={}; try { saved=JSON.parse(tripStorage.getItem('tripPreferences')||'{}') ?? {}; } catch {}
 const form=reactive({child_ages:[] as string[], walking_preference:'正常步行',start_date:today,travel_days:3,arrival_time:'',departure_time:'',traveler_count:2,total_budget:3000,travel_companions:'朋友旅行',transportation:'公共交通',free_text_input:'',itinerary_pace:'轻松一些',daily_hours:{start:"09:00",end:"21:00"},...saved,departure:{...defaultDeparture},preferences:[] as string[],city:resolveCity(saved.city ?? '北京')});
+if (LOCAL_DEMO && !demoCities.includes(form.city)) form.city = undefined;
 let walkingEdited = Boolean(saved.walkingEdited)
 watch(() => [form.travel_companions, ...form.child_ages], () => {
   if (!walkingEdited) form.walking_preference = form.travel_companions === '长辈同行' ||
